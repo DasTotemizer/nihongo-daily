@@ -22,6 +22,8 @@ export interface JaToken {
   v?: string;
   /** True for punctuation, which takes no spacing in romaji. */
   p?: boolean;
+  /** In prose, a word is split at each kanji so its reading can follow it; j marks a piece that belongs to the previous token's word. */
+  j?: boolean;
 }
 
 export type JaLine = JaToken[];
@@ -160,4 +162,29 @@ export interface ContentPack {
   editions: EditionTemplate[];
   images: ImageAsset[];
   vocab: { id: string; written: string; reading: string; romaji: string; meaning: string; pos?: string }[];
+}
+
+/** One part of a word written together with a particle or copula, such as 私 in 私は. */
+export interface GlossPart {
+  s: string;
+  r: string;
+  m: string;
+  b?: { w: string; r: string };
+  f?: string;
+}
+
+/** What tap-to-look-up shows for one word. Built by scripts/content/glossary.ts. */
+export interface GlossEntry {
+  /** Meanings, most useful first (at most three). */
+  m: string[];
+  /** Dictionary form, when the word is conjugated: 食べなかった → 食べる. */
+  b?: { w: string; r: string };
+  /** How the word was conjugated, e.g. "negative, past". */
+  f?: string;
+  /** For words written together with a particle or copula. */
+  parts?: GlossPart[];
+  /** Only offered in example sentences, not prose, where a kana fragment such as くない is usually a grammar ending. */
+  so?: true;
+  /** note: written for this course; course: from a vocab box; dict: from JMdict. */
+  src: 'note' | 'course' | 'dict';
 }

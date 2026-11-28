@@ -4,15 +4,20 @@
  * between words only, never inside one.
  */
 import React from 'react';
-import { StyleSheet, Text, View, type TextStyle } from 'react-native';
+import { Pressable, StyleSheet, Text, View, type TextStyle } from 'react-native';
 
 import type { Inline, JaLine, JaToken } from '@/content/types';
+import { lineWords } from '@/content/words';
 import { usePalette, useSettings } from '@/state/app';
 import { fonts } from '@/theme';
+
+import { useWordPress } from './word-sheet';
 
 export interface JaOptions {
   furigana?: boolean;
   romaji?: boolean;
+  /** Tap a word to look it up (default true). Off inside quiz tiles, where a tap means something else. */
+  lookup?: boolean;
   /** Base font size before the user's text scale. */
   size?: number;
   weight?: TextStyle['fontWeight'];
@@ -35,7 +40,7 @@ export function romaji(line: JaLine): string {
       else if (/[、]/.test(b)) out += ',';
       continue;
     }
-    out += (out ? ' ' : '') + (t.rm ?? '');
+    out += (out && !t.j ? ' ' : '') + (t.rm ?? '');
   }
   return out.replace(/\s+([.,!?])/g, '$1');
 }
@@ -69,22 +74,54 @@ function Token({ token, furigana, size, rubySize, color, rubyColor, weight }: {
   );
 }
 
-/** A full Japanese sentence with optional furigana and romaji. */
+function wordRomaji(line: JaLine, start: number, end: number) {
+  return line
+    .slice(start, end)
+    .map((t) => t.rm ?? '')
+    .join('');
+}
+
+/** A full Japanese sentence with optional furigana and romaji. Each word can be tapped to look it up. */
 export function JaText({ line, ...opts }: { line: JaLine } & JaOptions) {
   const p = usePalette();
   const settings = useSettings();
+  const wordPress = useWordPress();
   const furigana = (opts.furigana ?? settings.furigana) && line.some((t) => t.s.some((s) => s.r));
   const showRomaji = opts.romaji ?? settings.romaji;
   const size = (opts.size ?? 22) * settings.textScale;
   const rubySize = Math.max(10, size * 0.48);
   const color = opts.color ?? p.text;
+  const lookup = opts.lookup !== false;
+  const token = (t: JaToken, i: number) => (
+    <Token key={i} token={t} furigana={furigana} size={size} rubySize={rubySize} color={color} rubyColor={p.ruby} weight={opts.weight} />
+  );
+
+  // Group tokens into words; a word with a glossary entry becomes a tap target.
+  const pieces: React.ReactNode[] = [];
+  let next = 0;
+  for (const w of lookup ? lineWords(line) : []) {
+    while (next < w.start) pieces.push(token(line[next], next++));
+    const press = wordPress({ surface: w.surface, reading: w.reading, romaji: wordRomaji(line, w.start, w.end) }, false);
+    const toks = line.slice(w.start, w.end).map((t, k) => token(t, w.start + k));
+    if (press) {
+      pieces.push(
+        <Pressable
+          key={`w${w.start}`}
+          onPress={press}
+          accessibilityRole="button"
+          accessibilityLabel={`${w.surface}, look up`}
+          style={({ pressed }) => [styles.token, pressed && { backgroundColor: p.accentSoft }]}>
+          {toks}
+        </Pressable>,
+      );
+    } else pieces.push(...toks);
+    next = w.end;
+  }
+  while (next < line.length) pieces.push(token(line[next], next++));
+
   return (
-    <View accessible accessibilityLabel={surface(line)}>
-      <View style={[styles.line, opts.center && { justifyContent: 'center' }]}>
-        {line.map((t, i) => (
-          <Token key={i} token={t} furigana={furigana} size={size} rubySize={rubySize} color={color} rubyColor={p.ruby} weight={opts.weight} />
-        ))}
-      </View>
+    <View accessible={!lookup} accessibilityLabel={lookup ? undefined : surface(line)}>
+      <View style={[styles.line, opts.center && { justifyContent: 'center' }]}>{pieces}</View>
       {showRomaji ? (
         <Text style={{ fontSize: 15 * settings.textScale, lineHeight: 21 * settings.textScale, color: p.textSecondary, fontFamily: fonts.serifItalic, marginTop: 2, textAlign: opts.center ? 'center' : 'left' }}>
           {romaji(line)}
@@ -94,9 +131,10 @@ export function JaText({ line, ...opts }: { line: JaLine } & JaOptions) {
   );
 }
 
-export function InlineText({ text, style, scale = 1 }: { text: Inline; style?: TextStyle | TextStyle[]; scale?: number }) {
+export function InlineText({ text, style, scale = 1, lookup = true }: { text: Inline; style?: TextStyle | TextStyle[]; scale?: number; lookup?: boolean }) {
   const p = usePalette();
   const settings = useSettings();
+  const wordPress = useWordPress();
   return (
     <Text style={style}>
       {text.map((run, i) => {
@@ -110,18 +148,50 @@ export function InlineText({ text, style, scale = 1 }: { text: Inline; style?: T
         }
         const jaSize = 17 * scale * settings.textScale;
         const rubyStyle = { fontFamily: fonts.sans, color: p.ruby, fontSize: 12 * scale * settings.textScale };
+        const tokenText = (t: JaToken, j: number) => {
+          const base = t.s.map((x) => x.b).join('');
+          const hasKanji = t.s.some((x) => x.r && KANJI.test(x.b));
+          return (
+            <Text key={j}>
+              <Text style={{ fontFamily: fonts.sans, fontWeight: run.bold ? '700' : undefined, fontSize: jaSize }}>{base}</Text>
+              {settings.furigana && hasKanji ? <Text style={rubyStyle}>{`（${t.s.map((x) => x.r ?? x.b).join('')}）`}</Text> : null}
+            </Text>
+          );
+        };
+        const words = lookup ? lineWords(run.tokens) : [];
+        const out: React.ReactNode[] = [];
+        let next = 0;
+        for (const w of words) {
+          while (next < w.start) out.push(tokenText(run.tokens[next], next++));
+          const toks = run.tokens.slice(w.start, w.end);
+          // Prose splits a word at each kanji; if the whole word is unknown, each piece may still be.
+          const whole = wordPress({ surface: w.surface, reading: w.reading, romaji: wordRomaji(run.tokens, w.start, w.end) }, true);
+          if (whole) {
+            out.push(
+              <Text key={`w${w.start}`} onPress={whole}>
+                {toks.map((t, k) => tokenText(t, w.start + k))}
+              </Text>,
+            );
+          } else {
+            toks.forEach((t, k) => {
+              const piece = toks.length > 1 ? wordPress({ surface: t.s.map((x) => x.b).join(''), reading: t.s.map((x) => x.r ?? x.b).join(''), romaji: t.rm }, true) : null;
+              out.push(
+                piece ? (
+                  <Text key={`p${w.start + k}`} onPress={piece}>
+                    {tokenText(t, w.start + k)}
+                  </Text>
+                ) : (
+                  tokenText(t, w.start + k)
+                ),
+              );
+            });
+          }
+          next = w.end;
+        }
+        while (next < run.tokens.length) out.push(tokenText(run.tokens[next], next++));
         return (
           <Text key={i}>
-            {run.tokens.map((t, j) => {
-              const base = t.s.map((x) => x.b).join('');
-              const hasKanji = t.s.some((x) => x.r && KANJI.test(x.b));
-              return (
-                <Text key={j}>
-                  <Text style={{ fontFamily: fonts.sans, fontWeight: run.bold ? '700' : undefined, fontSize: jaSize }}>{base}</Text>
-                  {settings.furigana && hasKanji ? <Text style={rubyStyle}>{`（${t.s.map((x) => x.r ?? x.b).join('')}）`}</Text> : null}
-                </Text>
-              );
-            })}
+            {out}
             {settings.romaji ? <Text style={{ ...rubyStyle, fontFamily: fonts.serifItalic }}>{` (${romaji(run.tokens)})`}</Text> : null}
           </Text>
         );

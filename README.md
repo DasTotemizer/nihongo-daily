@@ -67,6 +67,12 @@ Edition templates in `content/editions.json` decide which supporting pieces appe
 
 To change an article later, copy the old file to `content/articles/history/<id>@<version>.md`, raise `version` and add a `changeNote`.
 
+## Word look-up, listening and review
+
+- **Tap a word.** `npm run content` also writes `src/generated/glossary.json`: every word in the articles with its meaning, taken from the course's vocab boxes, `content/glossary-overrides.json` (names, grammar endings) and JMdict, with conjugated words traced back to their dictionary form. Add an entry to the overrides file when a word shows the wrong meaning or none. JMdict is the property of the EDRDG and used under CC BY-SA 4.0; the generated glossary is shared under the same licence.
+- **Listen.** Spoken Japanese uses the phone's own text-to-speech voice through `expo-speech`, so it is offline and needs no audio files.
+- **Revision Corner.** `src/domain/review.ts` picks up to five questions a day from the quizzes of finished articles. Each question returns after 1, 3, 7, 14, 30 and then 60 days while it is answered right, and the next day after a mistake.
+
 ## Covers
 
 Covers are original illustrations rendered from `content/covers.json`. To render them you need Noto Serif JP and Noto Sans JP font files:

@@ -12,6 +12,13 @@ export function issueDateFor(now: Date, rolloverHour = ROLLOVER_HOUR): IsoDate {
   return `${y}-${m}-${d}`;
 }
 
+/** The moment the current paper day began (4 am today, or 4 am yesterday before 4 am). */
+export function paperDayStart(now: Date, rolloverHour = ROLLOVER_HOUR): Date {
+  const start = new Date(now.getFullYear(), now.getMonth(), now.getDate(), rolloverHour);
+  if (now < start) start.setDate(start.getDate() - 1);
+  return start;
+}
+
 function toUtc(date: IsoDate): number {
   const [y, m, d] = date.split('-').map(Number);
   return Date.UTC(y, m - 1, d);

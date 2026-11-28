@@ -5,6 +5,7 @@ import { StatusBar } from 'expo-status-bar';
 import React, { useEffect } from 'react';
 import { View } from 'react-native';
 
+import { WordLookupProvider } from '@/components/article/word-sheet';
 import { AppProvider, usePalette } from '@/state/app';
 
 SplashScreen.preventAutoHideAsync();
@@ -24,6 +25,7 @@ function Navigation() {
   return (
     <ThemeProvider value={theme}>
       <StatusBar style={p.scheme === 'dark' ? 'light' : 'dark'} />
+      <WordLookupProvider>
       <Stack
         screenOptions={{
           headerShadowVisible: false,
@@ -42,7 +44,9 @@ function Navigation() {
         <Stack.Screen name="profile" options={{ title: 'Profile' }} />
         <Stack.Screen name="settings" options={{ title: 'Settings' }} />
         <Stack.Screen name="about" options={{ title: 'About' }} />
+        <Stack.Screen name="review" options={{ title: 'Revision Corner' }} />
       </Stack>
+      </WordLookupProvider>
     </ThemeProvider>
   );
 }
