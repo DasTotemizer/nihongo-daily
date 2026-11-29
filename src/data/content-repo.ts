@@ -125,6 +125,19 @@ export class ContentRepo {
     return out;
   }
 
+  /** Quiz questions of the given articles, in the order the articles are given. */
+  async quizQuestions(articleIds: string[]): Promise<{ articleId: string; question: QuizQuestion }[]> {
+    if (!articleIds.length) return [];
+    const rows = await this.db.all<{ article_id: string; json: string }>(
+      `SELECT article_id, json FROM quiz_question WHERE article_id IN (${articleIds.map(() => '?').join(',')}) ORDER BY sort`,
+      articleIds,
+    );
+    const order = new Map(articleIds.map((id, i) => [id, i]));
+    return rows
+      .map((r) => ({ articleId: r.article_id, question: JSON.parse(r.json) as QuizQuestion }))
+      .sort((a, b) => (order.get(a.articleId) ?? 0) - (order.get(b.articleId) ?? 0));
+  }
+
   async templateCount(): Promise<number> {
     return (await this.db.first<{ n: number }>('SELECT count(*) AS n FROM edition_template'))?.n ?? 0;
   }

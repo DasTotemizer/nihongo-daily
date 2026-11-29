@@ -1,0 +1,317 @@
+{
+  "田中|たなか": {
+    "meanings": [
+      "Tanaka (a family name)"
+    ]
+  },
+  "鈴木|すずき": {
+    "meanings": [
+      "Suzuki (a family name)"
+    ]
+  },
+  "山田|やまだ": {
+    "meanings": [
+      "Yamada (a family name)"
+    ]
+  },
+  "アリス": {
+    "meanings": [
+      "Alice (a name)"
+    ]
+  },
+  "ジョン": {
+    "meanings": [
+      "John (a name)"
+    ]
+  },
+  "ユイ": {
+    "meanings": [
+      "Yui (a name)"
+    ]
+  },
+  "サム": {
+    "meanings": [
+      "Sam (a name)"
+    ]
+  },
+  "わけ": {
+    "meanings": [
+      "reason; meaning; it means that…"
+    ]
+  },
+  "わけだ": {
+    "meanings": [
+      "that's why…; no wonder…"
+    ]
+  },
+  "とたん": {
+    "meanings": [
+      "the moment that…; just as…"
+    ]
+  },
+  "ている": {
+    "meanings": [
+      "is doing; has done (ongoing action or state)"
+    ]
+  },
+  "ておく": {
+    "meanings": [
+      "do in advance; leave as is"
+    ]
+  },
+  "てある": {
+    "meanings": [
+      "has been done (and stays that way)"
+    ]
+  },
+  "てしまう": {
+    "meanings": [
+      "end up doing; do completely (often with regret)"
+    ]
+  },
+  "てみる": {
+    "meanings": [
+      "try doing and see"
+    ]
+  },
+  "ていく": {
+    "meanings": [
+      "go on doing; do and go"
+    ]
+  },
+  "てくる": {
+    "meanings": [
+      "come to do; do and come back"
+    ]
+  },
+  "てください": {
+    "meanings": [
+      "please do…"
+    ]
+  },
+  "ないでください": {
+    "meanings": [
+      "please don't…"
+    ]
+  },
+  "てはいけない": {
+    "meanings": [
+      "must not…"
+    ]
+  },
+  "ほうがいい": {
+    "meanings": [
+      "had better…"
+    ]
+  },
+  "ということ": {
+    "meanings": [
+      "the fact that…; that is to say"
+    ]
+  },
+  "すぎる": {
+    "meanings": [
+      "too much; to exceed"
+    ],
+    "base": {
+      "w": "過ぎる",
+      "r": "すぎる"
+    }
+  },
+  "いらっしゃいます": {
+    "meanings": [
+      "to be, to go, to come (honorific)"
+    ],
+    "base": {
+      "w": "いらっしゃる",
+      "r": "いらっしゃる"
+    }
+  },
+  "いらっしゃいました": {
+    "meanings": [
+      "was, went, came (honorific)"
+    ],
+    "base": {
+      "w": "いらっしゃる",
+      "r": "いらっしゃる"
+    }
+  },
+  "おっしゃいます": {
+    "meanings": [
+      "to say (honorific)"
+    ],
+    "base": {
+      "w": "おっしゃる",
+      "r": "おっしゃる"
+    }
+  },
+  "おっしゃいました": {
+    "meanings": [
+      "said (honorific)"
+    ],
+    "base": {
+      "w": "おっしゃる",
+      "r": "おっしゃる"
+    }
+  },
+  "くださいます": {
+    "meanings": [
+      "to give (to me; honorific)"
+    ],
+    "base": {
+      "w": "くださる",
+      "r": "くださる"
+    }
+  },
+  "ございません": {
+    "meanings": [
+      "there is not; is not (very polite)"
+    ],
+    "base": {
+      "w": "ござる",
+      "r": "ござる"
+    }
+  },
+  "いします": {
+    "meanings": [
+      "(the end of お願いします: please)"
+    ]
+  },
+  "よろしくお": {
+    "meanings": [
+      "(the start of よろしくお願いします: nice to meet you; please treat me well)"
+    ]
+  },
+  "あけまして": {
+    "meanings": [
+      "(the start of あけましておめでとう: Happy New Year)"
+    ]
+  },
+  "おかえり": {
+    "meanings": [
+      "welcome home"
+    ]
+  },
+  "お待ち|おまち": {
+    "meanings": [
+      "waiting (polite)"
+    ],
+    "base": {
+      "w": "待つ",
+      "r": "まつ"
+    }
+  },
+  "お持ち|おもち": {
+    "meanings": [
+      "holding, having (polite)"
+    ],
+    "base": {
+      "w": "持つ",
+      "r": "もつ"
+    }
+  },
+  "お答え|おこたえ": {
+    "meanings": [
+      "answer (polite)"
+    ],
+    "base": {
+      "w": "答える",
+      "r": "こたえる"
+    }
+  },
+  "なる": {
+    "meanings": [
+      "to become; to turn into"
+    ]
+  },
+  "なった": {
+    "meanings": [
+      "became"
+    ],
+    "base": {
+      "w": "なる",
+      "r": "なる"
+    }
+  },
+  "なりました": {
+    "meanings": [
+      "became (polite)"
+    ],
+    "base": {
+      "w": "なる",
+      "r": "なる"
+    }
+  },
+  "なりそう": {
+    "meanings": [
+      "looks like it will become"
+    ],
+    "base": {
+      "w": "なる",
+      "r": "なる"
+    }
+  },
+  "ならなかった": {
+    "meanings": [
+      "did not become"
+    ],
+    "base": {
+      "w": "なる",
+      "r": "なる"
+    }
+  },
+  "おく": {
+    "meanings": [
+      "to put; to do in advance (after a te form)"
+    ]
+  },
+  "いか": {
+    "meanings": [
+      "squid; (also part of いかが: how about)"
+    ]
+  },
+  "かも": {
+    "meanings": [
+      "might, maybe (short for かもしれない)"
+    ]
+  },
+  "だれ": {
+    "meanings": [
+      "who"
+    ]
+  },
+  "つく": {
+    "meanings": [
+      "to arrive; to be attached; to be switched on"
+    ]
+  },
+  "とく": {
+    "meanings": [
+      "(casual contraction of ておく: do in advance)"
+    ]
+  },
+  "じゃう": {
+    "meanings": [
+      "(casual contraction of でしまう: end up doing)"
+    ]
+  },
+  "ちゃう": {
+    "meanings": [
+      "(casual contraction of てしまう: end up doing)"
+    ]
+  },
+  "しない": {
+    "meanings": [
+      "not do"
+    ],
+    "base": {
+      "w": "する",
+      "r": "する"
+    }
+  },
+  "やすい": {
+    "meanings": [
+      "easy to (after a verb stem); cheap"
+    ]
+  }
+}

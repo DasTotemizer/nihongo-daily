@@ -1,6 +1,7 @@
 import path from 'node:path';
 
 import { buildPack } from '../build';
+import { lineWords } from '../../../src/content/words';
 import { MarkupError, parseInline, parseJaLine, romajiOf, surfaceOf } from '../markup';
 
 describe('Japanese markup', () => {
@@ -23,6 +24,16 @@ describe('Japanese markup', () => {
   it('refuses kanji without a reading', () => {
     expect(() => parseJaLine('学生 だ', 'where')).toThrow(MarkupError);
     expect(() => parseInline('The word 学生 means student', 'where')).toThrow(MarkupError);
+  });
+  it('keeps the pieces of a prose word together for look-up', () => {
+    const runs = parseInline('So {食|た}べる_{日本|にほん}_に means…', 't');
+    const ja = runs.find((r) => r.k === 'ja');
+    if (ja?.k !== 'ja') throw new Error('no Japanese run');
+    expect(lineWords(ja.tokens).map((w) => [w.surface, w.reading])).toEqual([
+      ['食べる', 'たべる'],
+      ['日本', 'にほん'],
+      ['に', 'に'],
+    ]);
   });
   it('splits English prose from Japanese runs', () => {
     const runs = parseInline('The particle は is said **wa**.', 't');

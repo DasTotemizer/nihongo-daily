@@ -10,6 +10,7 @@ import { T } from '@/components/ui/text';
 import type { ArticleCard } from '@/data/content-repo';
 import { issueDateFor } from '@/domain/dates';
 import { currentNextLesson } from '@/domain/edition-service';
+import { todaysReview } from '@/domain/review-service';
 import { useData, usePalette, useSettings } from '@/state/app';
 import { GUTTER } from '@/theme';
 
@@ -36,7 +37,8 @@ export default function Home() {
     const leadRead = issue.leadArticleId ? states.get(issue.leadArticleId)?.status === 'read' : false;
     const upNext = next && next.id !== issue.leadArticleId && (leadRead || !issue.leadIsLesson) ? await content.card(next.id) : null;
     const backIssues = (await user.issues()).filter((i) => i.editionNumber < issue.editionNumber).length;
-    return { issue, cards, states, continueCard, continueState: inProgress[0], upNext, backIssues };
+    const review = await todaysReview(content, user, new Date());
+    return { issue, cards, states, continueCard, continueState: inProgress[0], upNext, backIssues, review };
   });
 
   if (!settings.onboarded) return <Redirect href="/welcome" />;
@@ -97,6 +99,28 @@ export default function Home() {
         </>
       ) : null}
 
+      {data.review.done || data.review.questions.length ? (
+        <>
+          <SectionHeading title="Revision Corner" ja="復習コーナー" />
+          <Pressable
+            onPress={() => router.push('/review')}
+            android_ripple={{ color: p.rule }}
+            accessibilityRole="link"
+            style={[styles.review, { backgroundColor: data.review.done ? p.surface : p.accentSoft }]}>
+            <Icon name={data.review.done ? 'check-circle' : 'history-edu'} size={28} color={data.review.done ? p.good : p.brandInk} />
+            <View style={{ flex: 1, marginLeft: 12 }}>
+              <T v="small">{data.review.done ? `Done today: ${data.review.done.score} of ${data.review.done.total}` : "Today's review"}</T>
+              <T v="meta" color="secondary" style={{ marginTop: 2 }}>
+                {data.review.done
+                  ? 'New questions arrive tomorrow. Tap to practise a few more.'
+                  : `${data.review.questions.length} ${data.review.questions.length === 1 ? 'question' : 'questions'} from lessons you've read, about ${Math.max(1, Math.round(data.review.questions.length * 0.5))} min`}
+              </T>
+            </View>
+            <Icon name="chevron-right" color={p.textMuted} />
+          </Pressable>
+        </>
+      ) : null}
+
       {SECTIONS.map((s) => {
         const items = rest.filter((c) => c.kind === s.kind);
         if (items.length === 0) return null;
@@ -137,5 +161,6 @@ function chunk<T>(xs: T[], n: number): T[][] {
 const styles = StyleSheet.create({
   continue: { flexDirection: 'row', alignItems: 'center', marginHorizontal: GUTTER, marginBottom: 16, padding: 10 },
   bar: { height: 3, marginTop: 6 },
+  review: { flexDirection: 'row', alignItems: 'center', marginHorizontal: GUTTER, marginTop: 12, padding: 14 },
   archive: { flexDirection: 'row', alignItems: 'center', marginHorizontal: GUTTER, marginTop: 10, paddingVertical: 14, borderBottomWidth: StyleSheet.hairlineWidth },
 });

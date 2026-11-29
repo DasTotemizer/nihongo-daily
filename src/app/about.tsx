@@ -40,6 +40,14 @@ export default function About() {
       <LinkText url="https://creativecommons.org/licenses/by-nc-sa/3.0/us/">The guide's licence</LinkText>
 
       <View style={{ height: 3, backgroundColor: p.ruleStrong, marginTop: 24, marginBottom: 12 }} />
+      <T v="heading">Word meanings</T>
+      <T v="body" color="secondary" style={{ marginTop: 6 }}>
+        When you tap a word, most meanings come from JMdict, the property of the Electronic Dictionary Research and Development Group, used under the Group's licence (Creative Commons Attribution-ShareAlike 4.0). The word list built from it is shared under the same licence. Spoken Japanese uses your phone's own text-to-speech voice.
+      </T>
+      <LinkText url="https://www.edrdg.org/edrdg/licence.html">The Group's licence</LinkText>
+      <LinkText url="https://www.edrdg.org/wiki/index.php/JMdict-EDICT_Dictionary_Project">About JMdict</LinkText>
+
+      <View style={{ height: 3, backgroundColor: p.ruleStrong, marginTop: 24, marginBottom: 12 }} />
       <T v="heading">Type and artwork</T>
       <T v="body" color="secondary" style={{ marginTop: 6 }}>
         Headlines are set in Newsreader and the masthead in Noto Serif JP, both under the SIL Open Font Licence. Article illustrations are original artwork made for 日本語 Daily.

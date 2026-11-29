@@ -6,6 +6,8 @@ import { DEFAULT_SETTINGS, UserRepo } from '@/data/user-repo';
 import { openNodeDb } from '@/test/node-db';
 
 import { currentNextLesson, issueDueEditions } from '../edition-service';
+import { todaysReview } from '../review-service';
+import { REVIEW_ATTEMPT_ID } from '@/data/user-repo';
 
 const art = (id: string, kind: Article['kind'], extra: Partial<Article> = {}): Article => ({
   id,
@@ -190,5 +192,47 @@ describe('daily publishing with a real database', () => {
     expect(await user.isSaved('lesson-1')).toBe(true);
     expect(await migrateUserDb(udb)).toBe(1);
     expect(await content.templateCount()).toBe(5);
+  });
+});
+
+describe('Revision Corner with a real database', () => {
+  it('brings back a missed question the next day, and marks the day done', async () => {
+    const { content, user, setNow } = await setup();
+    const monday = new Date(2026, 10, 23, 20, 0);
+    setNow(monday);
+    expect((await todaysReview(content, user, monday)).questions).toHaveLength(0);
+
+    // Monday: read lessons 1 and 2; get lesson 1's question wrong, skip lesson 2's quiz.
+    await user.open('lesson-1', 1);
+    await user.saveAttempt({ articleId: 'lesson-1', version: 1, startedAt: monday.toISOString(), answers: [{ questionId: 'lesson-1-q1', conceptId: 'c1', given: 1, correct: false }] });
+    await user.complete('lesson-1', 1);
+    await user.open('lesson-2', 1);
+    await user.complete('lesson-2', 1);
+
+    // Still Monday: the missed question is not due yet, but lesson 2's unanswered one is offered.
+    const same = await todaysReview(content, user, monday);
+    expect(same.questions.map((q) => q.id)).toEqual(['lesson-2-q1']);
+    expect(same.pick.due).toBe(0);
+
+    // Tuesday: the missed question comes back first.
+    const tuesday = new Date(2026, 10, 24, 9, 0);
+    setNow(tuesday);
+    const tue = await todaysReview(content, user, tuesday);
+    expect(tue.questions.map((q) => q.id)).toEqual(['lesson-1-q1', 'lesson-2-q1']);
+    expect(tue.sources.get('lesson-1-q1')?.articleId).toBe('lesson-1');
+    expect(tue.done).toBeNull();
+
+    await user.saveAttempt({
+      articleId: REVIEW_ATTEMPT_ID,
+      version: 0,
+      startedAt: tuesday.toISOString(),
+      answers: tue.questions.map((q) => ({ questionId: q.id, conceptId: q.concept, given: 0, correct: true })),
+    });
+    const after = await todaysReview(content, user, new Date(2026, 10, 24, 22, 0));
+    expect(after.done).toEqual({ score: 2, total: 2 });
+    expect(after.questions).toHaveLength(0);
+
+    // A review attempt never counts as reading an article.
+    expect((await user.readIds()).has(REVIEW_ATTEMPT_ID)).toBe(false);
   });
 });

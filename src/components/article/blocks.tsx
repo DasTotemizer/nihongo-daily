@@ -10,6 +10,22 @@ import { GUTTER, fonts } from '@/theme';
 import { Icon } from '../ui/icon';
 import { T } from '../ui/text';
 import { InlineText, JaText } from './japanese';
+import { ListenButton, lineText, useSpeak } from './listen';
+
+/** A Japanese line with a Listen button on its right. */
+function SpokenLine({ line, size, children }: { line: JaLine; size: number; children?: React.ReactNode }) {
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'flex-start' }}>
+      <View style={{ flex: 1 }}>
+        <JaText line={line} size={size} />
+        {children}
+      </View>
+      <View style={{ marginLeft: 8 }}>
+        <ListenButton text={lineText(line)} />
+      </View>
+    </View>
+  );
+}
 
 /** English translation that respects the "show translations" setting, with tap-to-reveal. */
 export function Translation({ en, style }: { en: string; style?: object }) {
@@ -37,8 +53,9 @@ function Example({ ja, en, note }: { ja: JaLine; en: string; note?: Inline }) {
   const s = useSettings();
   return (
     <View style={[styles.example, { borderLeftColor: p.brand, backgroundColor: p.surface }]}>
-      <JaText line={ja} size={22} />
-      <Translation en={en} />
+      <SpokenLine line={ja} size={22}>
+        <Translation en={en} />
+      </SpokenLine>
       {note ? (
         <InlineText text={note} style={{ fontFamily: fonts.serif, fontSize: 15 * s.textScale, lineHeight: 22 * s.textScale, color: p.textMuted, marginTop: 8 }} />
       ) : null}
@@ -49,6 +66,7 @@ function Example({ ja, en, note }: { ja: JaLine; en: string; note?: Inline }) {
 export function BlockView({ block }: { block: Block }) {
   const p = usePalette();
   const s = useSettings();
+  const speak = useSpeak();
   const body = { fontFamily: fonts.serif, fontSize: 18 * s.textScale, lineHeight: 28 * s.textScale, color: p.text };
 
   switch (block.type) {
@@ -94,8 +112,9 @@ export function BlockView({ block }: { block: Block }) {
             <T v="label" color="muted" style={{ marginBottom: 8 }}>
               Sentence breakdown
             </T>
-            <JaText line={block.ja} size={24} />
-            <Translation en={block.en} />
+            <SpokenLine line={block.ja} size={24}>
+              <Translation en={block.en} />
+            </SpokenLine>
           </View>
           {block.parts.map((part, i) => (
             <View key={i} style={[styles.part, { borderTopColor: p.rule }]}>
@@ -126,6 +145,7 @@ export function BlockView({ block }: { block: Block }) {
                   </T>
                 ) : null}
               </View>
+              <ListenButton text={lineText(it.ja)} label={`Listen to ${lineText(it.ja)}`} />
             </View>
           ))}
         </View>
@@ -133,17 +153,26 @@ export function BlockView({ block }: { block: Block }) {
     case 'dialogue':
       return (
         <View style={{ marginHorizontal: GUTTER, marginTop: 18, backgroundColor: p.surface, padding: 14 }}>
-          <T v="label" color="muted" style={{ marginBottom: 4 }}>
-            Conversation
-          </T>
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+            <T v="label" color="muted">
+              Conversation
+            </T>
+            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+              <T v="meta" color="muted" style={{ marginRight: 8 }}>
+                Play all
+              </T>
+              <ListenButton text={block.lines.map((l) => lineText(l.ja))} label="Play the whole conversation" />
+            </View>
+          </View>
           {block.lines.map((l, i) => (
             <View key={i} style={{ flexDirection: 'row', marginTop: 12 }}>
               <T v="meta" style={{ width: 58, fontFamily: fonts.sansMedium, color: i % 2 ? p.brandInk : p.text, paddingTop: s.furigana ? 14 : 4 }}>
                 {l.speaker}
               </T>
               <View style={{ flex: 1 }}>
-                <JaText line={l.ja} size={20} />
-                <Translation en={l.en} style={{ marginTop: 2, fontSize: 15 }} />
+                <SpokenLine line={l.ja} size={20}>
+                  <Translation en={l.en} style={{ marginTop: 2, fontSize: 15 }} />
+                </SpokenLine>
               </View>
             </View>
           ))}
@@ -155,13 +184,13 @@ export function BlockView({ block }: { block: Block }) {
           <View style={[styles.mistakeRow, { backgroundColor: p.badSoft }]}>
             <Icon name="close" size={20} color={p.bad} />
             <View style={{ flex: 1, marginLeft: 8, opacity: 0.85 }}>
-              <JaText line={block.wrong} size={20} />
+              <JaText line={block.wrong} size={20} lookup={false} />
             </View>
           </View>
           <View style={[styles.mistakeRow, { backgroundColor: p.goodSoft }]}>
             <Icon name="check" size={20} color={p.good} />
             <View style={{ flex: 1, marginLeft: 8 }}>
-              <JaText line={block.right} size={20} />
+              <SpokenLine line={block.right} size={20} />
             </View>
           </View>
           <View style={{ padding: 12 }}>
@@ -185,6 +214,9 @@ export function BlockView({ block }: { block: Block }) {
         <View style={{ marginHorizontal: GUTTER, marginTop: 22, alignItems: 'center', paddingVertical: 8 }}>
           <JaText line={block.ja} size={26} center />
           <Translation en={block.en} style={{ textAlign: 'center', fontFamily: fonts.serifItalic }} />
+          <View style={{ marginTop: 8 }}>
+            <ListenButton text={lineText(block.ja)} />
+          </View>
           {block.source ? (
             <T v="meta" color="muted" style={{ marginTop: 6 }}>
               {block.source}
@@ -209,16 +241,26 @@ export function BlockView({ block }: { block: Block }) {
     case 'kana':
       return (
         <View style={{ marginHorizontal: GUTTER, marginTop: 18 }}>
-          {block.title ? (
-            <T v="label" color="muted" style={{ marginBottom: 6 }}>
-              {block.title}
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 6 }}>
+            <T v="label" color="muted">
+              {block.title ?? ''}
             </T>
-          ) : null}
+            <T v="meta" color="muted">
+              Tap one to hear it
+            </T>
+          </View>
           <View style={{ borderTopWidth: 2, borderTopColor: p.ruleStrong }}>
             {block.rows.map((row, r) => (
               <View key={r} style={{ flexDirection: 'row', borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: p.rule }}>
                 {row.map((cell, c) => (
-                  <View key={c} style={{ flex: 1, alignItems: 'center', paddingVertical: 8 }} accessible={!!cell} accessibilityLabel={cell ? `${cell.k}, ${cell.r}` : undefined}>
+                  <Pressable
+                    key={c}
+                    disabled={!cell}
+                    onPress={() => cell && speak(cell.k)}
+                    android_ripple={{ color: p.rule }}
+                    style={{ flex: 1, alignItems: 'center', paddingVertical: 8 }}
+                    accessibilityRole={cell ? 'button' : undefined}
+                    accessibilityLabel={cell ? `${cell.k}, ${cell.r}. Tap to hear it` : undefined}>
                     {cell ? (
                       <>
                         <T v="ui" style={{ fontSize: 26 * s.textScale, lineHeight: 34 * s.textScale }}>
@@ -229,7 +271,7 @@ export function BlockView({ block }: { block: Block }) {
                         </T>
                       </>
                     ) : null}
-                  </View>
+                  </Pressable>
                 ))}
               </View>
             ))}

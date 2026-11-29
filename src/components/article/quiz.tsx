@@ -84,7 +84,7 @@ function ChoiceQuestion({ q, onAnswered }: { q: Extract<QuizQuestion, { type: 'c
     <View>
       {q.promptJa ? (
         <View style={{ marginBottom: 12 }}>
-          <JaText line={q.promptJa} size={22} />
+          <JaText line={q.promptJa} size={22} lookup={false} />
         </View>
       ) : null}
       {q.options.map((o, i) => {
@@ -105,7 +105,7 @@ function ChoiceQuestion({ q, onAnswered }: { q: Extract<QuizQuestion, { type: 'c
             accessibilityState={{ selected: isPicked, disabled: done }}
             android_ripple={{ color: p.rule }}
             style={[styles.option, { backgroundColor: bg, borderColor: border }]}>
-            <InlineText text={o.label} style={{ flex: 1, fontFamily: fonts.sans, fontSize: 17 * s.textScale, lineHeight: 24 * s.textScale, color: p.text }} />
+            <InlineText text={o.label} lookup={false} style={{ flex: 1, fontFamily: fonts.sans, fontSize: 17 * s.textScale, lineHeight: 24 * s.textScale, color: p.text }} />
             {done && isAnswer ? <Icon name="check" size={20} color={p.good} /> : null}
             {done && isPicked && !isAnswer ? <Icon name="close" size={20} color={p.bad} /> : null}
           </Pressable>
@@ -125,7 +125,7 @@ function Tile({ line, onPress, faded, label }: { line: JaLine; onPress: () => vo
       accessibilityRole="button"
       accessibilityLabel={label ?? surface(line)}
       style={[styles.tile, { borderColor: p.rule, backgroundColor: p.raised, opacity: faded ? 0.25 : 1 }]}>
-      <JaText line={line} size={19} romaji={false} />
+      <JaText line={line} size={19} romaji={false} lookup={false} />
     </Pressable>
   );
 }
@@ -222,7 +222,7 @@ function MatchQuestion({ q, onAnswered }: { q: Extract<QuizQuestion, { type: 'ma
                 styles.matchCell,
                 { borderColor: sel === i ? p.text : p.rule, backgroundColor: matched.has(i) ? p.goodSoft : p.raised, borderWidth: sel === i ? 2 : 1 },
               ]}>
-              <JaText line={pair.ja} size={19} romaji={false} />
+              <JaText line={pair.ja} size={19} romaji={false} lookup={false} />
             </Pressable>
           ))}
         </View>
@@ -256,10 +256,17 @@ function MatchQuestion({ q, onAnswered }: { q: Extract<QuizQuestion, { type: 'ma
 }
 
 /** A short knowledge check. Records the first answer to each question; retries are always allowed. */
-export function Quiz({ questions, onComplete, best }: {
+export function Quiz({ questions, onComplete, best, title = 'Knowledge check', caption, allowRestart = true, finishedNote, style }: {
   questions: QuizQuestion[];
   onComplete: (answers: QuizAnswer[]) => Promise<void> | void;
   best?: { score: number; total: number; attempts: number } | null;
+  title?: string;
+  /** A line above each question, such as which lesson it comes from. */
+  caption?: (q: QuizQuestion) => React.ReactNode;
+  allowRestart?: boolean;
+  /** Replaces the usual message under the score. */
+  finishedNote?: (score: number, total: number) => string;
+  style?: object;
 }) {
   const p = usePalette();
   const [round, setRound] = useState(0);
@@ -291,10 +298,10 @@ export function Quiz({ questions, onComplete, best }: {
   const score = answers.filter((a) => a.correct).length;
 
   return (
-    <View style={[styles.quiz, { backgroundColor: p.surface, borderTopColor: p.ruleStrong }]}>
+    <View style={[styles.quiz, { backgroundColor: p.surface, borderTopColor: p.ruleStrong }, style]}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' }}>
         <T v="heading" style={{ fontSize: 22 }}>
-          Knowledge check
+          {title}
         </T>
         {!finished ? (
           <T v="meta" color="muted">
@@ -314,19 +321,24 @@ export function Quiz({ questions, onComplete, best }: {
             {score} of {questions.length}
           </T>
           <T v="body" color="secondary" style={{ marginTop: 6, fontSize: 16, lineHeight: 23 }}>
-            {score === questions.length
+            {finishedNote
+              ? finishedNote(score, questions.length)
+              : score === questions.length
               ? 'Every answer right first time.'
               : score >= questions.length / 2
                 ? 'Good work. The explanations above are there whenever you want another look.'
                 : 'This one is worth another look. Mistakes here only help choose what to revise next.'}
           </T>
-          <View style={{ flexDirection: 'row', marginTop: 14 }}>
-            <Button label="Try the quiz again" icon="refresh" onPress={restart} />
-          </View>
+          {allowRestart ? (
+            <View style={{ flexDirection: 'row', marginTop: 14 }}>
+              <Button label="Try the quiz again" icon="refresh" onPress={restart} />
+            </View>
+          ) : null}
         </View>
       ) : q ? (
         <View key={`${round}-${index}`} style={{ marginTop: 14 }}>
-          <InlineText text={q.prompt} style={{ fontFamily: fonts.headline, fontSize: 19, lineHeight: 26, color: p.text, marginBottom: 12 }} />
+          {caption ? caption(q) : null}
+          <InlineText text={q.prompt} lookup={false} style={{ fontFamily: fonts.headline, fontSize: 19, lineHeight: 26, color: p.text, marginBottom: 12 }} />
           {q.type === 'choice' ? <ChoiceQuestion q={q} onAnswered={record} /> : null}
           {q.type === 'order' ? <OrderQuestion q={q} onAnswered={record} /> : null}
           {q.type === 'match' ? <MatchQuestion q={q} onAnswered={record} /> : null}

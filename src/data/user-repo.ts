@@ -36,6 +36,10 @@ export interface Settings {
   onboarded: boolean;
   /** "new" starts with kana; "kana" treats Stage 1 lessons as optional. */
   startingPoint: 'new' | 'kana';
+  /** Read Japanese aloud more slowly. */
+  slowSpeech: boolean;
+  /** The "tap any word" tip has been dismissed or used. */
+  lookupTipSeen: boolean;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -47,7 +51,12 @@ export const DEFAULT_SETTINGS: Settings = {
   notifyAt: null,
   onboarded: false,
   startingPoint: 'new',
+  slowSpeech: false,
+  lookupTipSeen: false,
 };
+
+/** Daily review answers are saved as quiz attempts under this id instead of an article id. */
+export const REVIEW_ATTEMPT_ID = 'daily-review';
 
 export function uuid(): string {
   const h = '0123456789abcdef';
@@ -216,6 +225,20 @@ export class UserRepo {
     );
   }
 
+  async savedWordKeys(): Promise<{ key: string; savedAt: string }[]> {
+    return this.db.all(
+      "SELECT target_id AS key, saved_at AS savedAt FROM bookmark WHERE target_type = 'vocab' AND deleted_at IS NULL ORDER BY saved_at DESC",
+    );
+  }
+
+  async isWordSaved(key: string): Promise<boolean> {
+    const r = await this.db.first<{ n: number }>(
+      "SELECT count(*) AS n FROM bookmark WHERE target_type = 'vocab' AND target_id = ? AND deleted_at IS NULL",
+      [key],
+    );
+    return (r?.n ?? 0) > 0;
+  }
+
   // ---- quizzes
   async saveAttempt(args: {
     articleId: string;
@@ -255,6 +278,22 @@ export class UserRepo {
       'SELECT concept_id, correct, answered_at FROM quiz_answer ORDER BY answered_at DESC LIMIT 500',
     );
     return rows.map((r) => ({ conceptId: r.concept_id, correct: !!r.correct, at: r.answered_at }));
+  }
+
+  /** Every recorded answer, oldest first: the history spaced review works from. */
+  async answerHistory(): Promise<{ questionId: string; conceptId: string; correct: boolean; at: string }[]> {
+    const rows = await this.db.all<{ question_id: string; concept_id: string; correct: number; answered_at: string }>(
+      'SELECT question_id, concept_id, correct, answered_at FROM quiz_answer ORDER BY answered_at ASC',
+    );
+    return rows.map((r) => ({ questionId: r.question_id, conceptId: r.concept_id, correct: !!r.correct, at: r.answered_at }));
+  }
+
+  /** Review sessions finished since the given time (used to tell whether today's review is done). */
+  async reviewsSince(sinceIso: string): Promise<{ score: number; total: number; completedAt: string }[]> {
+    return this.db.all(
+      'SELECT score, total, completed_at AS completedAt FROM quiz_attempt WHERE article_id = ? AND completed_at >= ? ORDER BY completed_at DESC',
+      [REVIEW_ATTEMPT_ID, sinceIso],
+    );
   }
 
   /** Mastery is the correct rate over the last five answers, with a review date for later spaced repetition. */

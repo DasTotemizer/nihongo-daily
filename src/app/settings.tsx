@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Pressable, ScrollView, Share, StyleSheet, Switch, View } from 'react-native';
 
 import { JaText } from '@/components/article/japanese';
+import { ListenButton, lineText } from '@/components/article/listen';
 import { SectionHeading } from '@/components/editorial/stories';
 import { Chip } from '@/components/ui/chip';
 import { T } from '@/components/ui/text';
@@ -87,11 +88,20 @@ export default function SettingsScreen() {
           ))}
         </View>
       </View>
-      <View style={[styles.row, { borderTopColor: p.rule, flexDirection: 'column', alignItems: 'flex-start' }]}>
-        <T v="ui">Audio</T>
-        <T v="meta" color="muted">
-          Spoken Japanese arrives with the Audio Edition in a later update.
-        </T>
+      <T v="meta" color="muted" style={{ paddingHorizontal: GUTTER, paddingVertical: 12, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: p.rule }}>
+        Tap any Japanese word in an article to see its reading and meaning, and save it to your words.
+      </T>
+
+      <SectionHeading title="Listening" ja="音声" />
+      <Toggle label="Slower speech" hint="Read Japanese aloud more slowly, so each sound is easier to catch" value={settings.slowSpeech} onChange={(v) => setSetting('slowSpeech', v)} />
+      <View style={[styles.row, { borderTopColor: p.rule }]}>
+        <View style={{ flex: 1, paddingRight: 12 }}>
+          <T v="ui">Try the voice</T>
+          <T v="meta" color="muted">
+            Japanese is read by your phone's own text-to-speech voice, so it works offline. If you hear nothing, the app will show how to add a Japanese voice.
+          </T>
+        </View>
+        <ListenButton text={lineText(SAMPLE)} label="Play a sample sentence" size="large" />
       </View>
 
       <SectionHeading title="Appearance" ja="表示" />

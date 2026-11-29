@@ -149,7 +149,18 @@ function pushMixed(runs: Inline, text: string, bold: boolean, italic: boolean, w
       const words = jaBuf.split('_').filter(Boolean);
       const tokens: JaLine = [];
       // In prose, each {kanji|reading} group becomes its own word so its reading sits right after it.
-      for (const w of words) tokens.push(...parseJaLine(w.replace(/(\{[^}]+\})/g, ' $1 '), where));
+      // Pieces of one word are marked j ("joins the previous token") so tap-to-look-up can treat them as one word.
+      for (const w of words) {
+        let joinable = false;
+        for (const t of parseJaLine(w.replace(/(\{[^}]+\})/g, ' $1 '), where)) {
+          if (t.p) joinable = false;
+          else {
+            if (joinable) t.j = true;
+            joinable = true;
+          }
+          tokens.push(t);
+        }
+      }
       const run: InlineRun = { k: 'ja', tokens };
       if (bold) run.bold = true;
       runs.push(run);

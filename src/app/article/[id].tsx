@@ -28,7 +28,7 @@ interface Loaded {
 export default function ArticleScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const app = useApp();
-  const { content, user, settings, bump } = app;
+  const { content, user, settings, bump, setSetting } = app;
   const p = usePalette();
   const insets = useSafeAreaInsets();
   const [data, setData] = useState<Loaded | null>(null);
@@ -200,6 +200,16 @@ export default function ArticleScreen() {
         </View>
         <Cover imageId={a.imageId} aspect={16 / 10} style={{ marginTop: 16 }} />
 
+        {!settings.lookupTipSeen ? (
+          <View style={[styles.tip, { backgroundColor: p.accentSoft }]}>
+            <Icon name="touch-app" size={22} color={p.brandInk} />
+            <T v="ui" style={{ flex: 1, marginLeft: 10, fontSize: 15, lineHeight: 21 }}>
+              New: tap any Japanese word to see what it means, and tap the speaker to hear a sentence read aloud.
+            </T>
+            <IconButton name="close" label="Dismiss tip" size={20} onPress={() => setSetting('lookupTipSeen', true)} />
+          </View>
+        ) : null}
+
         {resumeOffer ? (
           <Pressable onPress={resume} accessibilityRole="button" style={[styles.resume, { backgroundColor: p.text }]}>
             <Icon name="bookmark" size={18} color={p.bg} />
@@ -337,6 +347,7 @@ function ReadingAids({ open, onClose }: { open: boolean; onClose: () => void }) 
 }
 
 const styles = StyleSheet.create({
+  tip: { flexDirection: 'row', alignItems: 'center', marginHorizontal: GUTTER, marginTop: 16, paddingLeft: 12, paddingVertical: 4 },
   bar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 4, borderBottomWidth: StyleSheet.hairlineWidth },
   metaRow: { flexDirection: 'row', alignItems: 'center', marginTop: 12 },
   resume: { flexDirection: 'row', alignItems: 'center', marginHorizontal: GUTTER, marginTop: 16, paddingHorizontal: 14, paddingVertical: 12 },
